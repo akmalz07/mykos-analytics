@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyKos Analytics — Malaysia Cost of Living, Salary &amp; Housing BI Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bi-glow bi-glow-1"></div>
+  <div class="bi-glow bi-glow-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="bi-logo" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="34" height="34">
+          <rect x="4" y="20" width="6" height="12" rx="1.5" fill="#38bdf8"/>
+          <rect x="13" y="13" width="6" height="19" rx="1.5" fill="#10b981"/>
+          <rect x="22" y="7" width="6" height="25" rx="1.5" fill="#f59e0b"/>
+          <path d="M5 16L16 9L28 5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>MyKos Analytics 🇲🇾</h1>
+        <p class="brand-sub">Malaysia Cost of Living, Salary &amp; Housing Affordability BI Case Study (2020–2026)</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Analytics views">
+      <button class="nav-tab active" data-tab="overview" role="tab" aria-selected="true">
+        <span class="tab-dot emerald"></span>Executive BI Overview
+      </button>
+      <button class="nav-tab" data-tab="compare" role="tab" aria-selected="false">
+        <span class="tab-dot cyan"></span>State Comparator &amp; DSR
+      </button>
+      <button class="nav-tab" data-tab="sql" role="tab" aria-selected="false">
+        <span class="tab-dot gold"></span>SQL Workbench &amp; Insights
+      </button>
+    </nav>
+
+    <div class="status-pill">
+      <span class="pulse"></span>
+      <span>16 States · 112 Rows · KRI Standard</span>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <!-- ==================== TAB 1: EXECUTIVE BI OVERVIEW ==================== -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Executive Socioeconomic Dashboard (DOSM &amp; KRI Methodology)</h2>
+          <p>Analyze household income, living cost baskets, housing prices, and <strong>Khazanah Research Institute (KRI) Median Multiple</strong> affordability across all 13 Malaysian states &amp; 3 Federal Territories.</p>
+        </div>
+        <div class="toolbar-inline">
+          <label class="control-chip">
+            <span>Year</span>
+            <select id="ov-year">
+              <option value="2020">2020</option>
+              <option value="2021">2021</option>
+              <option value="2022">2022</option>
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+            </select>
+          </label>
+          <label class="control-chip">
+            <span>Region</span>
+            <select id="ov-region">
+              <option value="ALL" selected>All Malaysia (16)</option>
+              <option value="Central">Central (KL, Selangor, Putrajaya)</option>
+              <option value="Northern">Northern (Penang, Perak, Kedah, Perlis)</option>
+              <option value="Southern">Southern (Johor, Melaka, N. Sembilan)</option>
+              <option value="East Coast">East Coast (Pahang, Terengganu, Kelantan)</option>
+              <option value="Borneo">Borneo (Sabah, Sarawak, Labuan)</option>
+            </select>
+          </label>
+          <select id="ov-metric" class="control-select" aria-label="Ranking metric">
+            <option value="median_multiple" selected>Rank by: Housing Affordability Multiple (×)</option>
+            <option value="median_income_rm">Rank by: Median Household Income (RM)</option>
+            <option value="median_house_rm">Rank by: Median House Price (RM)</option>
+            <option value="monthly_surplus_rm">Rank by: Monthly Household Surplus (RM)</option>
+            <option value="rent_burden_pct">Rank by: Graduate Rent Burden (%)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi-grid-5">
+        <div class="card kpi-card">
+          <span class="kpi-label">Avg Median Income</span>
+          <span class="kpi-value mono cyan-txt" id="kpi-avg-inc">RM 0</span>
+          <span class="small muted" id="kpi-inc-yoy">vs 2020 baseline</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Avg Median House</span>
+          <span class="kpi-value mono gold-txt" id="kpi-avg-house">RM 0</span>
+          <span class="small muted">NAPIC-calibrated panel</span>
+        </div>
+        <div class="card kpi-card" id="kpi-mult-card">
+          <span class="kpi-label">Avg KRI Multiple</span>
+          <span class="kpi-value mono rose-txt" id="kpi-avg-mult">0.0×</span>
+          <span class="small muted">Affordable ≤ 3.0×</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Avg Monthly Surplus</span>
+          <span class="kpi-value mono emerald-txt" id="kpi-avg-surplus">RM 0</span>
+          <span class="small muted">Income − Living Basket</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">OLS Income→House R²</span>
+          <span class="kpi-value mono violet-txt" id="kpi-r2">0.00</span>
+          <span class="small muted" id="kpi-pearson">Pearson r = 0.00</span>
+        </div>
+      </div>
+
+      <div class="grid-2-col">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 id="bar-chart-title">16-State Housing Affordability Multiple (2026)</h3>
+              <span class="muted small">Color-coded by KRI tier: Green ≤3.0× · Cyan ≤4.0× · Gold ≤5.0× · Red &gt;5.0× (Severely Unaffordable)</span>
+            </div>
+          </div>
+          <canvas id="ov-bar-canvas" width="580" height="390" class="full-canvas"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Income vs. House Price Regression Scatter (OLS)</h3>
+              <span class="muted small">States above the regression line face disproportionate housing cost pressure relative to local wages</span>
+            </div>
+            <span class="badge violet mono" id="ols-eq-badge">y = mx + c</span>
+          </div>
+          <canvas id="ov-scatter-canvas" width="560" height="390" class="full-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Regional Summary Breakdown Table</h3>
+            <span class="muted small">Aggregated socioeconomic KPIs across Malaysia's 5 economic corridors</span>
+          </div>
+          <button id="btn-export-csv" class="btn btn-primary">Download Filtered CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table mono">
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>Region</th>
+                <th>Median Income</th>
+                <th>Living Basket</th>
+                <th>Monthly Surplus</th>
+                <th>Median House</th>
+                <th>KRI Multiple</th>
+                <th>Affordability Tier</th>
+              </tr>
+            </thead>
+            <tbody id="ov-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: STATE COMPARATOR & PERSONAL DSR ==================== -->
+    <section id="tab-compare" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>State-to-State Comparator &amp; Personal Affordability (DSR) Model</h2>
+          <p>Compare any two Malaysian states side-by-side over 2020–2026, inspect <strong>Nominal vs. CPI-Adjusted Real Wage Growth</strong>, and test whether your salary meets prudent Malaysian banking Debt Service Ratio (DSR ≤ 35%) rules.</p>
+        </div>
+        <div class="toolbar-inline">
+          <label class="control-chip">
+            <span>State A</span>
+            <select id="cmp-state-a"></select>
+          </label>
+          <label class="control-chip">
+            <span>State B</span>
+            <select id="cmp-state-b"></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sliders-grid-4">
+          <label class="slider-field">
+            <div class="slider-label"><span>Your Gross Monthly Salary</span><strong class="mono emerald-txt" id="dsr-sal-val">RM 4,500</strong></div>
+            <input id="dsr-sal" type="range" min="1800" max="18000" step="200" value="4500" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-label"><span>Downpayment (%)</span><strong class="mono cyan-txt" id="dsr-dp-val">10%</strong></div>
+            <input id="dsr-dp" type="range" min="0" max="30" step="5" value="10" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-label"><span>Home Loan Interest</span><strong class="mono gold-txt" id="dsr-rate-val">4.2%</strong></div>
+            <input id="dsr-rate" type="range" min="3.2" max="5.5" step="0.1" value="4.2" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-label"><span>Loan Tenure</span><strong class="mono" id="dsr-yr-val">35 yrs</strong></div>
+            <input id="dsr-yr" type="range" min="15" max="35" step="5" value="35" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid-2-col" id="cmp-cards">
+        <div class="card cmp-card" id="cmp-card-a"></div>
+        <div class="card cmp-card" id="cmp-card-b"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>7-Year Trend: Nominal Income vs. CPI-Adjusted Real Income (2020–2026)</h3>
+            <span class="muted small">Solid lines: Nominal Median Income (RM) &nbsp;|&nbsp; Dashed lines: Real Purchasing Power (in constant 2020 RM)</span>
+          </div>
+          <span class="mono small muted" id="cmp-trend-badge">Selangor vs Kedah</span>
+        </div>
+        <canvas id="cmp-trend-canvas" width="1120" height="270" class="full-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SQL WORKBENCH & EXECUTIVE BRIEF ==================== -->
+    <section id="tab-sql" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Interactive SQL Analytics Workbench &amp; Executive Policy Brief</h2>
+          <p>Run structured SQL queries directly against the 112-row <code>malaysia_economy</code> table, inspect the automated <strong>Data Quality Audit</strong>, and read interview-ready executive takeaways.</p>
+        </div>
+        <div class="toolbar-inline">
+          <button id="btn-run-sql" class="btn btn-primary">▶ Run SQL Query</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid-4">
+        <div class="card kpi-card ok-card">
+          <span class="kpi-label">Data Quality Score</span>
+          <span class="kpi-value mono emerald-txt">100% Clean</span>
+          <span class="small muted">0 nulls · 0 duplicates</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Panel Dimensions</span>
+          <span class="kpi-value mono cyan-txt">112 Rows × 11 Cols</span>
+          <span class="small muted">16 States × 7 Years</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Key Finding #1</span>
+          <span class="kpi-value mono rose-txt">Sabah 6.24×</span>
+          <span class="small muted">Highest affordability stress</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Key Finding #2</span>
+          <span class="kpi-value mono gold-txt">Real Wage +10.2%</span>
+          <span class="small muted">2020–2026 avg CPI-adjusted</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Pre-Built Data Analyst SQL Queries (Click to Run)</h3>
+          <span class="muted small mono">Table: malaysia_economy (state, region, year, median_income_rm, median_house_rm, monthly_rent_rm, living_cost_rm, cpi_index, grad_salary_rm)</span>
+        </div>
+        <div class="sql-presets" id="sql-preset-bar">
+          <button class="sql-pill active" data-q="q1">Q1: KRI Housing Affordability Ranking (2026)</button>
+          <button class="sql-pill" data-q="q2">Q2: Regional Monthly Surplus (GROUP BY)</button>
+          <button class="sql-pill" data-q="q3">Q3: Real Wage vs CPI Inflation (2020→2026)</button>
+          <button class="sql-pill" data-q="q4">Q4: Selangor YoY Income Growth (LAG Window)</button>
+          <button class="sql-pill" data-q="q5">Q5: Fresh Grad Rent Burden % (2026)</button>
+          <button class="sql-pill" data-q="q6">Q6: Top State per Region (RANK Window)</button>
+        </div>
+        <textarea id="sql-editor" class="sql-editor mono" rows="6" spellcheck="false"></textarea>
+        <div class="sql-meta mono small muted" id="sql-meta">Returned 16 rows in 0.4 ms</div>
+        <div class="table-scroll" style="margin-top:10px">
+          <table class="data-table mono" id="sql-result-table"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Executive Policy &amp; Business Recommendations (Data Storytelling Brief)</h3>
+          <span class="badge emerald">Interview STAR Summary</span>
+        </div>
+        <div class="insights-grid">
+          <div class="insight-item">
+            <h4>1. Affordability ≠ Absolute Price</h4>
+            <p>While <strong>WP Kuala Lumpur</strong> has the highest median house price (RM 662k), <strong>Sabah (6.24×)</strong> and <strong>Sarawak (5.53×)</strong> suffer the worst KRI Median Multiples because local median incomes lag behind construction and land costs.</p>
+          </div>
+          <div class="insight-item">
+            <h4>2. Fresh-Grad Rent Squeeze in Klang Valley</h4>
+            <p>In 2026, typical 1-bedroom/unit rent consumes <strong>62.7%</strong> of a fresh graduate's starting salary in KL and <strong>54.1%</strong> in Selangor, pushing graduates toward co-living or outer-ring transit corridors (Rawang, Kajang, Klang).</p>
+          </div>
+          <div class="insight-item">
+            <h4>3. Secondary Hubs Offer Best Surplus-to-Housing Ratio</h4>
+            <p><strong>Melaka (3.35×)</strong> and <strong>Perlis (3.68×)</strong> deliver the strongest housing affordability, while <strong>Johor</strong> and <strong>Penang</strong> show the fastest 6-year nominal &amp; real wage expansion driven by semiconductor and JS-SEZ investment.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <span>MyKos Analytics &middot; End-to-End Malaysia Data Analytics Portfolio Case Study (Python, SQLite/SQL, OLS Regression &amp; Interactive BI).</span>
+    <span class="mono">Run SQL &amp; Python tests: python -m unittest discover -s tests -v</span>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
